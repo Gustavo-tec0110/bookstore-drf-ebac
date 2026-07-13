@@ -22,3 +22,5 @@ docker compose up --build
 ```
 
 O Compose conecta a aplicação ao PostgreSQL pela rede `bookstore-network`.
+
+Os testes também são executados automaticamente pelo GitHub Actions.
