@@ -22,6 +22,12 @@ class OrderSerializerTests(TestCase):
 
 
 class OrderViewSetTests(APITestCase):
+    def setUp(self):
+        self.authenticated_user = get_user_model().objects.create_user(
+            username='usuario-autenticado'
+        )
+        self.client.force_authenticate(self.authenticated_user)
+
     def test_creates_order(self):
         user = get_user_model().objects.create_user(username='gustavo')
         product = Product.objects.create(title='Django', price=5000)
