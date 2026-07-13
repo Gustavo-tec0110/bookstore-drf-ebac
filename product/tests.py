@@ -31,7 +31,17 @@ class ProductViewSetTests(APITestCase):
         response = self.client.get(reverse('product-list'))
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data[0]['title'], 'Django')
+        self.assertEqual(response.data['results'][0]['title'], 'Django')
+
+    def test_paginates_products_five_at_a_time(self):
+        for number in range(6):
+            Product.objects.create(title=f'Livro {number}', price=5000)
+
+        response = self.client.get(reverse('product-list'))
+
+        self.assertEqual(response.data['count'], 6)
+        self.assertEqual(len(response.data['results']), 5)
+        self.assertIsNotNone(response.data['next'])
 
     def test_creates_category(self):
         response = self.client.post(reverse('category-list'), {'title': 'Python'})

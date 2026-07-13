@@ -5,10 +5,10 @@ from .serializers import CategorySerializer, ProductSerializer
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
-    queryset = Category.objects.all()
+    queryset = Category.objects.order_by('id')
     serializer_class = CategorySerializer
 
 
 class ProductViewSet(viewsets.ModelViewSet):
-    queryset = Product.objects.prefetch_related('category').all()
+    queryset = Product.objects.prefetch_related('category').order_by('id')
     serializer_class = ProductSerializer
