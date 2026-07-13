@@ -1,4 +1,7 @@
 from django.test import TestCase
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
 
 from .models import Category, Product
 from .serializers import CategorySerializer, ProductSerializer
@@ -19,5 +22,21 @@ class ProductSerializerTests(TestCase):
         self.assertTrue(serializer.is_valid(), serializer.errors)
         product = serializer.save()
         self.assertEqual(list(product.category.all()), [category])
+
+
+class ProductViewSetTests(APITestCase):
+    def test_lists_products(self):
+        Product.objects.create(title='Django', price=5000)
+
+        response = self.client.get(reverse('product-list'))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data[0]['title'], 'Django')
+
+    def test_creates_category(self):
+        response = self.client.post(reverse('category-list'), {'title': 'Python'})
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Category.objects.get().slug, 'python')
 
 # Create your tests here.
