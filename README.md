@@ -20,3 +20,5 @@ Ou, com Docker Compose:
 ```bash
 docker compose up --build
 ```
+
+O Compose conecta a aplicação ao PostgreSQL pela rede `bookstore-network`.
