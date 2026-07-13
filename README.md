@@ -7,3 +7,10 @@ poetry install
 poetry run python manage.py migrate
 poetry run python manage.py runserver
 ```
+
+## Docker
+
+```bash
+docker build -t bookstore .
+docker run --rm -p 8000:8000 bookstore
+```
