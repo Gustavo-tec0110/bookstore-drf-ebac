@@ -14,3 +14,9 @@ poetry run python manage.py runserver
 docker build -t bookstore .
 docker run --rm -p 8000:8000 bookstore
 ```
+
+Ou, com Docker Compose:
+
+```bash
+docker compose up --build
+```
