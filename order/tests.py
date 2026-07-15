@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from product.models import Product
@@ -26,7 +27,15 @@ class OrderViewSetTests(APITestCase):
         self.authenticated_user = get_user_model().objects.create_user(
             username='usuario-autenticado'
         )
-        self.client.force_authenticate(self.authenticated_user)
+        token = Token.objects.create(user=self.authenticated_user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {token.key}')
+
+    def test_rejects_request_without_authentication(self):
+        self.client.credentials()
+
+        response = self.client.get(reverse('order-list'))
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_creates_order(self):
         user = get_user_model().objects.create_user(username='gustavo')
