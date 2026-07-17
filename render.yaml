@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: bookstore-drf-ebac
+    runtime: python
+    plan: free
+    buildCommand: pip install poetry && poetry config virtualenvs.create false && poetry install --only main && python manage.py collectstatic --noinput && python manage.py migrate
+    startCommand: gunicorn bookstore.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /health/
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: bookstore-drf-ebac.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://bookstore-drf-ebac.onrender.com
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
