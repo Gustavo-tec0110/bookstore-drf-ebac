@@ -14,4 +14,7 @@ class OperationalEndpointsTests(TestCase):
         response = self.client.get(reverse("health-check"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"status": "healthy", "database": "connected"})
+        self.assertEqual(
+            response.json(),
+            {"status": "healthy", "database": "connected"},
+        )
