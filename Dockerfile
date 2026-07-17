@@ -14,7 +14,13 @@ COPY pyproject.toml poetry.lock ./
 RUN poetry install --only main --no-root
 
 COPY . .
+RUN SECRET_KEY=collectstatic-build-key python manage.py collectstatic --noinput \
+    && addgroup --system bookstore \
+    && adduser --system --ingroup bookstore bookstore \
+    && chown -R bookstore:bookstore /app
+
+USER bookstore
 
 EXPOSE 8000
 
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn bookstore.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 60"]

@@ -63,16 +63,12 @@ jobs:
       HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
       HEROKU_APP_NAME: ${{ vars.HEROKU_APP_NAME }}
       HEROKU_EMAIL: ${{ vars.HEROKU_EMAIL }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
     steps:
       - name: Baixar o código
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Verificar configuração do deploy
-        if: env.HEROKU_API_KEY == '' || env.HEROKU_APP_NAME == ''
-        run: |
-          echo "Deploy não configurado: adicione HEROKU_API_KEY e HEROKU_APP_NAME."
-          exit 1
       - name: Instalar Heroku CLI
         if: env.HEROKU_API_KEY != '' && env.HEROKU_APP_NAME != ''
         run: curl https://cli-assets.heroku.com/install.sh | sh
@@ -81,3 +77,15 @@ jobs:
         run: |
           heroku git:remote --app "$HEROKU_APP_NAME"
           git push heroku HEAD:main
+      - name: Publicar no Render
+        if: env.RENDER_DEPLOY_HOOK_URL != ''
+        run: >-
+          curl --fail --show-error --silent --request POST
+          "$RENDER_DEPLOY_HOOK_URL"
+      - name: Informar configuração pendente
+        if: >-
+          env.RENDER_DEPLOY_HOOK_URL == '' &&
+          (env.HEROKU_API_KEY == '' || env.HEROKU_APP_NAME == '')
+        run: >-
+          echo "::notice::Configure o hook do Render ou as credenciais do
+          Heroku para ativar a publicação automática."
