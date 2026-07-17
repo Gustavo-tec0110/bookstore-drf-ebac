@@ -2,6 +2,11 @@
 
 API REST para catálogo e pedidos de uma livraria, preparada para execução local, Docker e entrega contínua no Heroku.
 
+**Aplicação online:** https://bookstore-drf-ebac.onrender.com  
+**Health check:** https://bookstore-drf-ebac.onrender.com/health/
+
+[![Entrega contínua](https://github.com/Gustavo-tec0110/bookstore-drf-ebac/actions/workflows/deploy.yml/badge.svg)](https://github.com/Gustavo-tec0110/bookstore-drf-ebac/actions/workflows/deploy.yml)
+
 ## Recursos
 
 - produtos e categorias com paginação;
