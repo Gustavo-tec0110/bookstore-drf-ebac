@@ -1,0 +1,12 @@
+{
+  "name": "Bookstore API",
+  "description": "API REST de uma livraria com entrega contínua.",
+  "repository": "https://github.com/Gustavo-tec0110/bookstore-drf-ebac",
+  "env": {
+    "SECRET_KEY": {"generator": "secret"},
+    "DEBUG": {"value": "False"},
+    "SECURE_SSL_REDIRECT": {"value": "True"}
+  },
+  "buildpacks": [{"url": "heroku/python"}],
+  "scripts": {"postdeploy": "python manage.py migrate --noinput"}
+}

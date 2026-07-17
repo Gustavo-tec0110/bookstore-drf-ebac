@@ -1,7 +1,8 @@
 __pycache__/
 *.py[cod]
-db.sqlite3
 .env
 .venv/
-.idea/
-.vscode/
+db.sqlite3
+staticfiles/
+.pytest_cache/
+.coverage
