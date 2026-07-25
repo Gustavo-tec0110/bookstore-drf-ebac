@@ -1,55 +1,119 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="Bookstore API — catálogo e pedidos de livraria" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Gustavo-tec0110/bookstore-drf-ebac/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Gustavo-tec0110/bookstore-drf-ebac/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Status" src="https://img.shields.io/badge/status-demonstra%C3%A7%C3%A3o-b45309">
+  <img alt="Django REST Framework" src="https://img.shields.io/badge/DRF-3.17-a30000">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169e1?logo=postgresql&logoColor=white">
+  <img alt="Licença" src="https://img.shields.io/badge/licen%C3%A7a-MIT-2563eb">
+</p>
+
 # Bookstore API
 
-API REST para catálogo e pedidos de uma livraria, preparada para execução local, Docker e entrega contínua no Heroku.
+API REST para catálogo e pedidos de uma livraria. O projeto separa produtos, categorias e pedidos, protege operações de compra com autenticação por token e está preparado para execução local, Docker e deploy no Render.
 
-**Aplicação online:** https://bookstore-drf-ebac.onrender.com  
-**Health check:** https://bookstore-drf-ebac.onrender.com/health/
+**Demonstração:** <https://bookstore-drf-ebac.onrender.com>
 
-[![Entrega contínua](https://github.com/Gustavo-tec0110/bookstore-drf-ebac/actions/workflows/deploy.yml/badge.svg)](https://github.com/Gustavo-tec0110/bookstore-drf-ebac/actions/workflows/deploy.yml)
+**Health check:** <https://bookstore-drf-ebac.onrender.com/health/>
+
+## Capturas
+
+Não há interface gráfica própria: o projeto entrega uma API REST. As evidências principais são os exemplos de requisição e a suíte automatizada descritos abaixo.
 
 ## Recursos
 
-- produtos e categorias com paginação;
-- pedidos autenticados por token;
+- CRUD de produtos e categorias;
+- paginação das coleções;
+- pedidos vinculados ao usuário autenticado;
+- autenticação por token;
 - PostgreSQL em produção e SQLite no desenvolvimento;
-- endpoint de saúde em `/health/`;
-- arquivos estáticos servidos com WhiteNoise;
-- testes automáticos e deploy pela branch `main` com GitHub Actions.
+- endpoint de saúde;
+- Docker Compose para aplicação e banco;
+- testes automatizados e CI com PostgreSQL;
+- entrega condicional via deploy hook do Render.
 
-## Execução local
+## Arquitetura
+
+```mermaid
+flowchart LR
+    Client["Cliente HTTP"] --> DRF["ViewSets / Serializers"]
+    DRF --> Auth["Token Authentication"]
+    DRF --> Domain["Products e Orders"]
+    Domain --> DB["PostgreSQL"]
+```
+
+## Stack
+
+Python 3.11, Django 5.2, Django REST Framework, PostgreSQL, Poetry, Docker, Gunicorn, WhiteNoise e GitHub Actions.
+
+## Executar localmente
 
 ```bash
+git clone https://github.com/Gustavo-tec0110/bookstore-drf-ebac.git
+cd bookstore-drf-ebac
 poetry install
 poetry run python manage.py migrate
 poetry run python manage.py runserver
 ```
 
-A API estará disponível em `http://127.0.0.1:8000/`.
+A API estará em `http://127.0.0.1:8000/`.
 
-## Testes
-
-```bash
-poetry run python manage.py check
-poetry run python manage.py makemigrations --check --dry-run
-poetry run python manage.py test
-```
-
-## Docker
+Com Docker:
 
 ```bash
 docker compose up --build
 ```
 
-O Compose conecta a aplicação ao PostgreSQL pela rede `bookstore-network`.
+## Configuração
 
-## Entrega contínua
+Copie `.env.example` para `.env` e ajuste:
 
-O workflow `.github/workflows/deploy.yml` valida migrações, executa os testes com PostgreSQL, coleta os arquivos estáticos e publica no Heroku após alterações na `main`.
+```env
+SECRET_KEY=change-me
+DEBUG=False
+ALLOWED_HOSTS=localhost,127.0.0.1
+DATABASE_URL=postgresql://user:password@localhost:5432/bookstore
+```
 
-Variáveis necessárias no GitHub:
+## Testes e qualidade
 
-- segredo `HEROKU_API_KEY`;
-- variável `HEROKU_APP_NAME`;
-- variável `HEROKU_EMAIL`.
+```bash
+poetry run python manage.py check
+poetry run python manage.py check --deploy --fail-level ERROR
+poetry run python manage.py makemigrations --check --dry-run
+poetry run python manage.py test
+poetry run python manage.py collectstatic --noinput
+```
 
-Veja `.env.example` para as variáveis usadas pela aplicação.
+A CI usa PostgreSQL 16. O workflow de entrega só aciona o Render depois de uma execução bem-sucedida da CI na `main` e requer o segredo `RENDER_DEPLOY_HOOK_URL`.
+
+## Estrutura
+
+```text
+bookstore/              # configuração Django
+product/                # catálogo, serializers, views e testes
+order/                  # pedidos, autenticação e testes
+.github/workflows/      # CI e entrega contínua
+docker-compose.yml      # aplicação + PostgreSQL
+```
+
+## Roadmap
+
+- [ ] documentação OpenAPI;
+- [ ] filtros por categoria, preço e disponibilidade;
+- [ ] cobertura de testes publicada na CI;
+- [ ] versionamento explícito dos endpoints.
+
+## Contribuição
+
+Pull Requests devem incluir teste para qualquer alteração de regra de negócio e passar por todas as etapas da CI.
+
+## Licença
+
+Distribuído sob a licença MIT. Consulte [LICENSE](LICENSE).
+
+## Autor
+
+Desenvolvido por **Gustavo Lopes** — [GitHub](https://github.com/Gustavo-tec0110).

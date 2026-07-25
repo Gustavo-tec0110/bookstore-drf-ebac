@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">Bookstore API</title>
+  <desc id="desc">API de catálogo e pedidos de livraria</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1c1917"/><stop offset="1" stop-color="#78350f"/></linearGradient></defs>
+  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
+  <rect x="925" y="92" width="74" height="190" rx="8" fill="#fbbf24" opacity=".45"/><rect x="1015" y="65" width="74" height="217" rx="8" fill="#fde68a" opacity=".32"/>
+  <text x="72" y="86" fill="#fcd34d" font-family="Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="4">REST API · BACKEND</text>
+  <text x="72" y="184" fill="#fffbeb" font-family="Arial, sans-serif" font-size="64" font-weight="800">Bookstore API</text>
+  <text x="72" y="238" fill="#fef3c7" font-family="Arial, sans-serif" font-size="27">Catálogo, pedidos e autenticação por token.</text>
+  <text x="72" y="306" fill="#fcd34d" font-family="Arial, sans-serif" font-size="18">Django REST Framework · PostgreSQL · Docker</text>
+</svg>

@@ -1,9 +1,9 @@
 name: Entrega contínua
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["Qualidade contínua"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -13,79 +13,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  quality:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: bookstore_test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d bookstore_test"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/bookstore_test
-      SECRET_KEY: github-actions-test-key
-      DEBUG: "False"
-      ALLOWED_HOSTS: localhost
-    steps:
-      - name: Baixar o código
-        uses: actions/checkout@v4
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
-      - name: Instalar Poetry e dependências
-        run: |
-          python -m pip install poetry==2.4.1
-          poetry install --no-interaction --no-root
-      - name: Validar migrações e configuração
-        run: |
-          poetry run python manage.py makemigrations --check --dry-run
-          poetry run python manage.py check
-          poetry run python manage.py migrate --noinput
-      - name: Executar testes
-        run: poetry run python manage.py test
-      - name: Validar arquivos estáticos
-        run: poetry run python manage.py collectstatic --noinput
-
-  deploy:
-    needs: quality
+  deploy-render:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     env:
-      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
-      HEROKU_APP_NAME: ${{ vars.HEROKU_APP_NAME }}
-      HEROKU_EMAIL: ${{ vars.HEROKU_EMAIL }}
       RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
     steps:
-      - name: Baixar o código
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Instalar Heroku CLI
-        if: env.HEROKU_API_KEY != '' && env.HEROKU_APP_NAME != ''
-        run: curl https://cli-assets.heroku.com/install.sh | sh
-      - name: Publicar no Heroku
-        if: env.HEROKU_API_KEY != '' && env.HEROKU_APP_NAME != ''
-        run: |
-          heroku git:remote --app "$HEROKU_APP_NAME"
-          git push heroku HEAD:main
       - name: Publicar no Render
         if: env.RENDER_DEPLOY_HOOK_URL != ''
         run: >-
           curl --fail --show-error --silent --request POST
           "$RENDER_DEPLOY_HOOK_URL"
       - name: Informar configuração pendente
-        if: >-
-          env.RENDER_DEPLOY_HOOK_URL == '' &&
-          (env.HEROKU_API_KEY == '' || env.HEROKU_APP_NAME == '')
+        if: env.RENDER_DEPLOY_HOOK_URL == ''
         run: >-
-          echo "::notice::Configure o hook do Render ou as credenciais do
-          Heroku para ativar a publicação automática."
+          echo "::notice::Configure RENDER_DEPLOY_HOOK_URL para ativar a
+          publicação automática."
