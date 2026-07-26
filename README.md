@@ -14,15 +14,18 @@
 
 API REST para catálogo e pedidos de uma livraria. O projeto separa produtos, categorias e pedidos, protege operações de compra com autenticação por token e está preparado para execução local, Docker e deploy no Render.
 
-**Demonstração:** <https://bookstore-drf-ebac.onrender.com>
+## Screenshots
 
-**Health check:** <https://bookstore-drf-ebac.onrender.com/health/>
+> Placeholder: uma captura da futura documentação OpenAPI será adicionada quando a interface interativa da API estiver disponível.
 
-## Capturas
+O projeto não possui frontend próprio; suas evidências principais são os endpoints publicados e a suíte automatizada.
 
-Não há interface gráfica própria: o projeto entrega uma API REST. As evidências principais são os exemplos de requisição e a suíte automatizada descritos abaixo.
+## Demonstração
 
-## Recursos
+- API publicada: <https://bookstore-drf-ebac.onrender.com>
+- Health check: <https://bookstore-drf-ebac.onrender.com/health/>
+
+## Funcionalidades
 
 - CRUD de produtos e categorias;
 - paginação das coleções;
@@ -44,11 +47,11 @@ flowchart LR
     Domain --> DB["PostgreSQL"]
 ```
 
-## Stack
+## Tecnologias
 
 Python 3.11, Django 5.2, Django REST Framework, PostgreSQL, Poetry, Docker, Gunicorn, WhiteNoise e GitHub Actions.
 
-## Executar localmente
+## Como executar localmente
 
 ```bash
 git clone https://github.com/Gustavo-tec0110/bookstore-drf-ebac.git
@@ -89,7 +92,7 @@ poetry run python manage.py collectstatic --noinput
 
 A CI usa PostgreSQL 16. O workflow de entrega só aciona o Render depois de uma execução bem-sucedida da CI na `main` e requer o segredo `RENDER_DEPLOY_HOOK_URL`.
 
-## Estrutura
+## Estrutura do projeto
 
 ```text
 bookstore/              # configuração Django
@@ -99,7 +102,13 @@ order/                  # pedidos, autenticação e testes
 docker-compose.yml      # aplicação + PostgreSQL
 ```
 
-## Roadmap
+## Aprendizados
+
+- organização de recursos REST com ViewSets e serializers;
+- proteção de pedidos por autenticação e vínculo com o usuário;
+- automação de testes com PostgreSQL antes da entrega contínua.
+
+## Próximos passos
 
 - [ ] documentação OpenAPI;
 - [ ] filtros por categoria, preço e disponibilidade;
