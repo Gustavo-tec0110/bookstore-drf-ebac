@@ -16,9 +16,7 @@ API REST para catálogo e pedidos de uma livraria. O projeto separa produtos, ca
 
 ## Screenshots
 
-> Placeholder: uma captura da futura documentação OpenAPI será adicionada quando a interface interativa da API estiver disponível.
-
-O projeto não possui frontend próprio; suas evidências principais são os endpoints publicados e a suíte automatizada.
+O projeto não possui interface gráfica própria. Suas evidências principais são os endpoints publicados, o health check e a suíte automatizada; a documentação OpenAPI permanece registrada como melhoria futura.
 
 ## Demonstração
 
@@ -51,7 +49,7 @@ flowchart LR
 
 Python 3.11, Django 5.2, Django REST Framework, PostgreSQL, Poetry, Docker, Gunicorn, WhiteNoise e GitHub Actions.
 
-## Como executar localmente
+## Como executar
 
 ```bash
 git clone https://github.com/Gustavo-tec0110/bookstore-drf-ebac.git
@@ -108,7 +106,7 @@ docker-compose.yml      # aplicação + PostgreSQL
 - proteção de pedidos por autenticação e vínculo com o usuário;
 - automação de testes com PostgreSQL antes da entrega contínua.
 
-## Próximos passos
+## Próximas melhorias
 
 - [ ] documentação OpenAPI;
 - [ ] filtros por categoria, preço e disponibilidade;
