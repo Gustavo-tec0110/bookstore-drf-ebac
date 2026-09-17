@@ -9,7 +9,15 @@ from .serializers import OrderSerializer
 class OrderViewSet(viewsets.ModelViewSet):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
-    queryset = Order.objects.select_related('user').prefetch_related(
-        'product', 'product__category'
-    ).order_by('id')
     serializer_class = OrderSerializer
+
+    def get_queryset(self):
+        return (
+            Order.objects.filter(user=self.request.user)
+            .select_related('user')
+            .prefetch_related('product', 'product__category')
+            .order_by('id')
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)

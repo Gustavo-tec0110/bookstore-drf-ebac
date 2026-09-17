@@ -25,9 +25,9 @@ O projeto não possui interface gráfica própria. Suas evidências principais s
 
 ## Funcionalidades
 
-- CRUD de produtos e categorias;
+- leitura pública do catálogo e mutações restritas a administradores;
 - paginação das coleções;
-- pedidos vinculados ao usuário autenticado;
+- pedidos vinculados e visíveis somente ao usuário autenticado;
 - autenticação por token;
 - PostgreSQL em produção e SQLite no desenvolvimento;
 - endpoint de saúde;
@@ -77,6 +77,13 @@ DEBUG=False
 ALLOWED_HOSTS=localhost,127.0.0.1
 DATABASE_URL=postgresql://user:password@localhost:5432/bookstore
 ```
+
+## API e autorização
+
+- produtos e categorias podem ser consultados sem autenticação;
+- criação, alteração e remoção do catálogo exigem um usuário administrador;
+- cada usuário autenticado acessa apenas os próprios pedidos;
+- o proprietário do pedido é definido pelo token, nunca pelo corpo da requisição.
 
 ## Testes e qualidade
 
