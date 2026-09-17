@@ -15,10 +15,10 @@ class OrderSerializerTests(TestCase):
         user = get_user_model().objects.create_user(username='gustavo')
         product = Product.objects.create(title='Django', price=5000)
         serializer = OrderSerializer(
-            data={'user': user.pk, 'products_id': [product.pk]}
+            data={'products_id': [product.pk]}
         )
         self.assertTrue(serializer.is_valid(), serializer.errors)
-        order = serializer.save()
+        order = serializer.save(user=user)
         self.assertEqual(OrderSerializer(order).data['total'], 5000)
 
 
@@ -38,15 +38,27 @@ class OrderViewSetTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_creates_order(self):
-        user = get_user_model().objects.create_user(username='gustavo')
+        other_user = get_user_model().objects.create_user(username='gustavo')
         product = Product.objects.create(title='Django', price=5000)
 
         response = self.client.post(
             reverse('order-list'),
-            {'user': user.pk, 'products_id': [product.pk]},
+            {'user': other_user.pk, 'products_id': [product.pk]},
         )
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data['total'], 5000)
+        self.assertEqual(response.data['user'], self.authenticated_user.pk)
+
+    def test_lists_only_orders_owned_by_authenticated_user(self):
+        own_order = self.authenticated_user.orders.create()
+        other_user = get_user_model().objects.create_user(username='outro-usuario')
+        other_user.orders.create()
+
+        response = self.client.get(reverse('order-list'))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 1)
+        self.assertEqual(response.data['results'][0]['id'], own_order.pk)
 
 # Create your tests here.
